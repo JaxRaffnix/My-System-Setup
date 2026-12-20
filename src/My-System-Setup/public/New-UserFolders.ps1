@@ -12,20 +12,20 @@ function New-UserFolders {
 
     [CmdletBinding()]
     param (
-        [string]$TargetPath = $env:USERPROFILE,
-
+        [Parameter(Mandatory)]
         [ValidateNotNullOrEmpty()]
-        [string]$ConfigPath = "$PSScriptRoot/../config/folders.yaml"
+        [string]$ConfigPath,
+
+        [string]$TargetPath = $env:USERPROFILE
     )
 
-    Test-Dependency -Command "ConvertFrom-Yaml" -Module -Source "powershell-yaml"
+    Install-PSModule -Name "powershell-yaml"
 
     try {
         $yamlContent = Get-Content -Path $ConfigPath -Raw | ConvertFrom-Yaml
     } catch {
         throw "Failed to load YAML file '$ConfigPath': $_"
     }
-
     if (-not $yamlContent.folders) {
         throw "No folders defined in YAML file."
     }
@@ -38,9 +38,9 @@ function New-UserFolders {
         try {
             if (-not (Test-Path $fullPath)) {
                 New-Item -ItemType Directory -Path $fullPath -Force | Out-Null
-                Write-verbose "Created folder: '$fullPath'" 
+                Write-verbose "Created folder: '$fullPath'"
             } else {
-                Write-Warning "Folder already exists: '$fullPath'" 
+                Write-Warning "Folder already exists: '$fullPath'"
             }
         } catch {
             Write-Error "Failed to create folder '$fullPath': $($_.Exception.Message)"
@@ -59,7 +59,7 @@ function New-UserFolders {
         # Optional Quick Access pin
         if ($folder.enable_quick_access) {
             try {
-                Switch-ToQuickAccess -FolderPath $fullPath
+                Add-ToQuickAccess -FolderPath $fullPath
             } catch {
                 Write-Error "Failed to pin '$fullPath' to Quick Access: $_"
             }

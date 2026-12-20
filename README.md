@@ -1,133 +1,113 @@
 # My System Setup
 
-**My System Setup (MSS)** is a PowerShell-based toolkit to simplify the setup, configuration, and maintenance of new Windows systems.  
-It automates winget apps installation, PowerShell modules imports, system diagnostics and Git utilities. Additionally, it provides an easy-to-use function to update installed apps as well as Windows.
+**My System Setup (MSS)** is a PowerShell tool to simplify the setup, configuration, and maintenance of a Windows systems.
 
-## 🚀 Features
+It
+- installs winget applications
+- installs Powershell modules,
+- creates user folders with desktop shortcuts and Quick Access pins,
+- clones git repositories,
+- runs system diagnostics, cleanup and health checks,
+- provides git utilities to amend the last commit and optionally push,
+- provides a single command to update Windows Version, Apps, Powershell modules and Python packages, and NVIDA drivers
 
-### 💻 System & Application Setup
-
-- **Install Applications:** Installs PowerShell modules and Winget apps from structured YAML categories:
-  - Core tools
-  - Messengers
-  - Programming tools
-  - Game launchers
-- **Create User Folders:** Automatically sets up workspace directories with desktop shortcuts and Quick Access pinning.
-- **Clone Git Repositories:** Fetches repositories from configuration file.
-
-### 🔧 Utilities & Tools
-
-- **Git Utilities:** Creates a shortcut to amend the last commit and optionally push.
-- **System Diagnostics:** Check system health, storage, and cleanup unused files.
-- **System Update Manager:** Update winget apps, PowerShell modules, Python packages, and Windows updates from one command.
-- **Dependency Provider:** Verify and install missing modules or apps.
-
-## ⚡ Getting Started
+## Requirements
 
 > [!Note]
-> Before running MSS, set your PowerShell execution policy:
+> Before running any files downloaded from the internet, set your PowerShell execution policy:
 > ```powershell
 > Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
 > ```
 
-MSS is provided as a PowerShell module and can be installed with the help of the [PowerShell ModuleTools](https://github.com/JaxRaffnix/Powershell-ModuleTools) project.
+MSS is provided as a PowerShell module but is not hosted on a Powerhsell gallery. it can be installed with the help of the [PowerShell ModuleTools](https://github.com/JaxRaffnix/Powershell-ModuleTools) project.
 
-### Installation Steps
-
-1. Download [Powershell ModuleTools](https://github.com/JaxRaffnix/Powershell-ModuleTools).  
+1. Download [Powershell ModuleTools](https://github.com/JaxRaffnix/Powershell-ModuleTools).
 2. Run its installer:
     ```bash
     .\self-installer.ps1.
     ```
-3. Clone [My System Setup](https://github.com/JaxRaffnix/My-System-Setup)
-    ```bash
-    git clone https://github.com/JaxRaffnix/My-System-Setup.git
-    cd My-System-Setup
-    ```
-4. From its directory, run:
+3. Install some additional dependencies:
     ```powershell
-    Install-FromDev .
+    Set-PSRepository -Name "PSGallery" -InstallationPolicy Trusted
+
+    if (-not (Get-PackageProvider -Name NuGet -ErrorAction SilentlyContinue)) {
+        Write-Warning "Installing NuGet Package Provider ..."
+        gsudo Install-PackageProvider -Name NuGet -Force
+    }
+
+    Install-Script Refresh-EnvironmentVariables -Force
+
+    Install-Module BuildHelpers
+    Import-Module BuildHelpers
     ```
 
-### Dependencies
+## Installation
 
-The following dependencies are automatically installed with this module:
+Clone [My System Setup](https://github.com/JaxRaffnix/My-System-Setup)
+```bash
+git clone https://github.com/JaxRaffnix/My-System-Setup.git
+cd My-System-Setup
+```
 
-- [gsudo](https://github.com/gerardog/gsudo)  
-- NuGet Package Provider
-- PSGallery is set as a trusted PSRepository.
+From its directory, run:
+```powershell
+Install-FromDev .
+```
 
-## 🛠 Feature Details
+## Usage
 
-For a full function documentation, please refer to the relevant help text by running `help <function>`.
+```powershell
+Set-MSSProfile -Path "C:\Users\Jax\Coding\My-System-Setup\profiles\JaxRaffnix"
+Install-Apps
+Install-PSModules
+Install-Repositories
+New-UserFolders
 
-### Install-Applications
+Update-System -All
+Invoke-Diagnostics -All
+```
 
-- Uses categories defined in `/config/applications.yaml`.  
-- Highlights and their use case for some core category modules are:  
-  - **PSScriptTools:** 
-    - `Get-PSProfile` to view all existing profiles.
-    - `Show-Tree -InColor -ShowItem` graphical tree with files
-  - **Terminal-Icons:** Adds icons for files and folders in the terminal, e.g. `Get-ChildItem -Path . -Force`  
-  - **PSReadLine:** auto-completion with `CTRL+SPACE`  
-  - **PSWindowsUpdate:** `PSWritePDF`.
+or
 
-### New-User-Folders
+```powershell
+Set-MSSProfile -Path "C:\Users\Jax\Coding\My-System-Setup\profiles\Games"
+Install-Apps
+```
 
-- Creates folders for the user space defined in `/config/folders.yaml`:
-  - `Workspace`
-  - `Coding`
-  - `Temp`  
-- Supports desktop shortcuts and Quick Access pins.  
-
-### Get-Repositories
-
-- Clone repositories listed in `/config/repositories.yaml`:  
-  - [Hilfestellung](https://github.com/JaxRaffnix/Hilfestellung.git)  
-  - [Powershell-ModuleTools](https://github.com/JaxRaffnix/Powershell-ModuleTools.git)  
-
-### Invoke-GitAmend
-
-- Amend latest commit with optional message.  
-- Supports `git push --force-with-lease` if remote tracking exists.  
-
-### Invoke-Diagnostics
-
-- Checks:  
-  - **System:** Defender status, reliability issues, startup apps, DISM & SFC, installed/pending updates  
-  - **Storage:** Disk health, usage summary, large files  
-  - **Cleanup:** Remove broken shortcuts, disk cleanup, empty recycle bin, clear temp/cache  
-- Code to execute stored in `/scripts/diagnostics`.  
-- Logs saved to `$env:USERPROFILE\Documents`.  
-
-### Update-System
-
-- Updates apps with Winget, PowerShell modules, Python packages, and Windows updates.  
-- Runs winget updates as both admin and normal user.  
-
-### Test-Dependency
-
-- Ensures required apps/modules are installed, auto-installing if missing.  
-
-## ✅ TO DO
-
-- add tests with pester
-- should the config files be stored in a more user accessible location for upating it, e.g., `Documents\MySystemSetup`? Probably not, because I'm the only intended user and i want to keep my config up to date in the repo.
-- Ensure C compiler works with installed Strawberry  
-- invoke diagnostics can only either display live console output and log to file, or dont write every new progress bar line. not both
-- add to path: `C:\Users\Jax\AppData\Local\Python\bin`
-- script system: startup apps shows all apps, even the ones that are disabled. add a filter.
-
-- add docker, pandoc to winget.
-- in system setup: Enable Windows Update->Advanced Options->Receive updates for other Microsoft Products. 
-- add this as a script for vs code context menu: [text](https://stackoverflow.com/questions/75273110/add-open-with-visual-studio-code-shortcut-to-right-click-menu)
+## Addiotional notes
 
 ### Unsure
 
 - Ebook reader `aquile` ID: `9P08T4JLTQNK`.
-- pdf24 creater maybe to core category?
+- pdf24 creator maybe to core category?
 
 ### Known Issues
 
-- Some App IDs are strings, not descriptive names (e.g., WhatsApp `9NKSQGP7F2NH`).  
+- Some App IDs are strings, not descriptive names (e.g., WhatsApp `9NKSQGP7F2NH`).
 - Python modules in the gloabl env should be handeld better, eg pip-review, uv, etc.
+
+### developer style guide
+
+[powershell style guide](https://github.com/PoshCode/PowerShellPracticeAndStyle)
+
+always use cmdletbinding and support whatif process.
+
+### standard logging output
+
+- success message at the end of public functions in green. can inlcude a VERY brief summary.
+- if encountering an error: throw an execption. error message should explain the problem and possible fix. show relevant parameter values in error message
+- every error designed by my function is a throw. so if we want a non terminating error, use try-catch around it in the calling function. in that case, use write-error to display the error message.
+- because powershell has a many bad error messages, guard imprtant lines in a try-catch so taht we can throw our own, more readable error message.
+- take care to manaully set ErrorAction preference as a function argument. use this together with try.catch blocks for intended behavior.
+- verbose messages before every relevant step. try not to repeat information when calling e.g. an internal function which displays the same verbose message.
+- for important user information that might require action, use warnings. can contain information about a problem that might be recoverable.
+- for general information, status update, use write-host.
+  - if a command has multipple steps, use cyan color for to indicate the step as a heading.
+- keep log messages short and concise. no need for timestamps, or writing every possible setting/parameter/state that has no relevance to the issue.
+- dont manually specify exit codes or write them in the log message.
+- dont write severity. use the default write-warning, write-error behvavior to handle it.
+- if a called function shows an error, dont silence it.
+
+
+
+

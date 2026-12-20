@@ -1,0 +1,43 @@
+Core:
+  - "M2Team.NanaZip"
+  - "Git.Git"
+  - "9WZDNCRD29V9"  # Microsoft 365 Copilot
+  - "Microsoft.VisualStudioCode"
+  - "Microsoft.PowerToys"
+  - "KeePassXCTeam.KeePassXC"
+  - "restic.restic"
+  - "Obsidian.Obsidian"
+  - "Google.Chrome"
+  - "Mathpix.MathpixSnippingTool"
+  - "Microsoft.WindowsTerminal"
+  - "Spotify.Spotify"
+  - "Google.GoogleDrive"
+  - "JanDeDobbeleer.OhMyPosh"
+  - "JAMSoftware.TreeSize.Free"
+  - "Microsoft.OfficeDeploymentTool"
+  - Microsoft.PowerShell
+  - Microsoft.VisualStudio.2022.BuildTools
+  - Voidstar.FilePilot
+  - Microsoft.NuGet
+  - GnuWin32.Make
+
+Messengers:
+  - "Discord.Discord"
+  - "OpenWhisperSystems.Signal"
+  - "Mozilla.Thunderbird"
+  - "9NKSQGP7F2NH"  # WhatsApp
+  - "Telegram.TelegramDesktop"
+
+ProgrammingTools:
+  - "Inkscape.Inkscape"
+  - "MiKTeX.MiKTeX"
+  - "geeksoftwareGmbH.PDF24Creator"
+  - "StrawberryPerl.StrawberryPerl"
+  - "Python.PythonInstallManager"
+  - "astral-sh.uv"
+  - "Rufus.Rufus"
+  - "MathWorks.MATLABRuntime"
+  - "AnalogDevices.LTspice"
+  - "MSYS2.MSYS2"
+  - "GitHub.cli"
+  - ImageMagick.ImageMagick

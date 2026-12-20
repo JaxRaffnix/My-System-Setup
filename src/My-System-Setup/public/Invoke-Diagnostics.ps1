@@ -21,9 +21,6 @@ function Invoke-Diagnostics {
 
     .PARAMETER ConfigPath
     Path to the diagnostics folder containing the scripts.
-
-    .PARAMETER ReportFile
-    Path to save the output report.
     #>
 
     [CmdletBinding()]
@@ -33,8 +30,7 @@ function Invoke-Diagnostics {
         [switch]$Cleanup,
         [switch]$All,
 
-        [string]$ConfigPath = "$PSScriptRoot/../scripts/diagnostics/",
-        [string]$ReportFile = "$env:USERPROFILE\Documents\$(Get-Date -Format 'yyyyMMdd_HHmm')_SystemDiagnostics.txt"
+        [string]$ConfigPath = "$PSScriptRoot/../scripts/"
     )
 
     # Expand group switches
@@ -51,38 +47,34 @@ function Invoke-Diagnostics {
         throw "Diagnostics configuration folder not found: $ConfigPath"
     }
 
-    # Prerequisite checks
-    Test-Dependency -Command "gsudo" -Source "gerardog.gsudo" -App
+    Install-App -Name "gerardog.gsudo"
     gsudo cache on | Out-Null
-    Test-Dependency "Get-WindowsUpdate" -Module -Source "PSWindowsUpdate"
+
+    Install-PSModule -Name "PSWindowsUpdate"
 
     $categories = @{}
     if ($System)  { $categories['System']  = 'system.ps1' }
     if ($Storage) { $categories['Storage'] = 'storage.ps1' }
     if ($Cleanup) { $categories['Cleanup'] = 'cleanup.ps1' }
 
-    Write-Verbose "Running diagnostic categories: $($categories -join ', ')" 
+    Write-Verbose "Running diagnostic categories: $($categories.Keys -join ', ')"
 
-    $ProgressPreference = 'Continue'    # added to ensure progress bar is shown during updates
-    
     foreach ($category in $categories.Keys) {
-        Add-Content -Path $ReportFile -Value "`n===== $category =====`n"
-        Write-Host "`n=== Running Category $category ===" -ForegroundColor Cyan
-
-        $scriptPath = Join-Path $ConfigPath $categories[$category]
-        if (-not (Test-Path $scriptPath)) {
-            Add-Content -Path $ReportFile -Value "[$category] script not found: $scriptPath"
-            Write-Error "[$category] script not found: $scriptPath"
-            continue
-        }
-
         try {
-            & $scriptPath 2>&1 | Tee-Object -FilePath $ReportFile -Append
+            Write-Host "`n=== Running Category '$category' ===" -ForegroundColor Cyan
+
+            $scriptPath = Join-Path $ConfigPath $categories[$category]
+            if (-not (Test-Path $scriptPath)) {
+                Throw "[$category] script not found: $scriptPath"
+            }
+
+            $ProgressPreference = 'Continue'    # added to ensure progress bar is shown during updates
+            & $scriptPath
+
         } catch {
-            Add-Content -Path $ReportFile -Value "[$category] failed: $($_.Exception.Message)"
             Write-Error "[$category] failed: $($_.Exception.Message)"
+        } finally {
+            $ProgressPreference = 'SilentlyContinue'  # reset to default
         }
     }
-
-    Write-Host "Successfully run diagnostics and saved report to '$ReportFile'." -ForegroundColor Green
 }

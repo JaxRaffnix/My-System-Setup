@@ -32,7 +32,7 @@ function Invoke-GitAmend {
         [switch]$NoPush
     )
 
-    Test-Dependency "git" -Source "git.git" -App
+    Install-App -Name "git.git"
 
     Write-Verbose "Changing location to repository: $Path"
     if (-not (Test-Path -Path $Path)) {

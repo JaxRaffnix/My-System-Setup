@@ -1,4 +1,4 @@
-function Switch-ToQuickAccess {
+function Add-ToQuickAccess {
     <#
     .SYNOPSIS
     Pins a folder to Quick Access in File Explorer.
@@ -10,7 +10,7 @@ function Switch-ToQuickAccess {
     Full path to the folder to pin.
 
     .EXAMPLE
-    Switch-ToQuickAccess -FolderPath "$env:USERPROFILE\Projects"
+    Add-ToQuickAccess -FolderPath "$env:USERPROFILE\Projects"
     #>
 
     [CmdletBinding()]

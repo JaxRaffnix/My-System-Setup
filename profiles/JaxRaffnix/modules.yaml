@@ -1,0 +1,8 @@
+modules:
+  - "Microsoft.WinGet.Client"
+  - "PSScriptTools"
+  - "Terminal-Icons"
+  - "PSReadLine"
+  - "PSWindowsUpdate"
+  - "PSWritePDF"
+  - "powershell-yaml"
