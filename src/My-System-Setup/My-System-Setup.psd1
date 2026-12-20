@@ -33,7 +33,7 @@ Copyright = '(c) Jan Hoegen. All rights reserved.'
 Description = 'This PowerShell Setups called My-System-Setup (MSS) simplifies the device configuration for Windows machines.'
 
 # Minimum version of the PowerShell engine required by this module
-PowerShellVersion = '5.1'
+PowerShellVersion = '7.4'
 
 # Name of the PowerShell host required by this module
 # PowerShellHostName = ''
@@ -51,7 +51,7 @@ PowerShellVersion = '5.1'
 # ProcessorArchitecture = ''
 
 # Modules that must be imported into the global environment prior to importing this module
-RequiredModules = @('powershell-yaml', 'BuildHelpers')
+RequiredModules = @('powershell-yaml', 'PSWindowsUpdate', 'Microsoft.WinGet.Client')
 
 # Assemblies that must be loaded prior to importing this module
 # RequiredAssemblies = @()
@@ -69,7 +69,7 @@ RequiredModules = @('powershell-yaml', 'BuildHelpers')
 # NestedModules = @()
 
 # Functions to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no functions to export.
-FunctionsToExport = '*'
+FunctionsToExport = @('Install-Apps','Install-PSModules','Install-Repositories','Invoke-Diagnostics','Invoke-GitAmend','New-UserFolders','Set-MSSProfile','Update-SessionEnvironment','Update-System')
 
 # Cmdlets to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no cmdlets to export.
 CmdletsToExport = '*'

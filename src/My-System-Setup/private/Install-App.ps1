@@ -46,7 +46,7 @@ function Install-App {
                 -Mode Silent `
                 -ErrorAction Stop
 
-        Update-SessionEnvironment
+        Refresh-EnvironmentVariables
         }
     }
     catch {

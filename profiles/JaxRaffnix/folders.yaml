@@ -1,7 +1,9 @@
 folders:
   - Name: Workspace
     enable_shortcut: true
+
   - Name: Coding
     enable_shortcut: true
     enable_quick_access: true
+
   - Name: Temp

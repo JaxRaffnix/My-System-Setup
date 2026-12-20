@@ -20,3 +20,7 @@ Repo/user default fallback: If no profile was explicitly set, fall back to a def
 find out about PSResourceGet
 
 PSScriptAnalyzer, Pester, CompletionPredictor, ugit
+
+check out invoke-build ro package the module. or ModuleBuilder
+
+remove nuget if possible

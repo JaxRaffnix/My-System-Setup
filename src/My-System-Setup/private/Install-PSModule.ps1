@@ -11,7 +11,7 @@ function Install-PSModule {
         The name of the PowerShell module to install and import.
 
     .EXAMPLE
-        Install-Module -ModuleName "PSWindowsUpdate"
+        Install-PSModule -Name "PSWindowsUpdate"
     #>
     [CmdletBinding(SupportsShouldProcess)]
     param (
@@ -20,30 +20,25 @@ function Install-PSModule {
         [string]$Name
     )
 
-    if (Get-Module -Name $Name -ListAvailable -ErrorAction SilentlyContinue) {
-        Write-Verbose "Module '$Name' is already installed."
-        return
-    }
+    try {
+        if (-not (Get-Module -Name $Name -ListAvailable -ErrorAction SilentlyContinue)) {
+            if (-not $PSCmdlet.ShouldProcess($Name, "Install PowerShell module")) {
+                return
+            }
 
-    if ($PSCmdlet.ShouldProcess($Name, "Install PowerShell module")) {
-        try {
             Write-Verbose "Installing PowerShell module: $Name"
 
-            Install-Module `
+            Install-PSResource `
                 -Name $Name `
                 -Scope CurrentUser `
-                -AllowClobber `
+                -Repository PSGallery `
+                -TrustRepository `
                 -ErrorAction Stop
-
-            Import-Module `
-                -Name $Name `
-                -Scope Global `
-                -ErrorAction Stop
-
-            Write-Verbose "Module '$Name' installed and imported successfully."
         }
-        catch {
-            throw "Failed to install or import PowerShell module '$Name'. Error: $_"
-        }
+
+        Import-Module -Name $Name -Global -ErrorAction Stop
+        Write-Verbose "Module '$Name' is installed and imported."
+    } catch {
+        throw "Failed to install or import PowerShell module '$Name'. Error: $_"
     }
 }
